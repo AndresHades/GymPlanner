@@ -79,8 +79,8 @@ describe('métricas', () => {
       set(60, 10, 2, { at: now - 1000, workoutId: 'a' }), set(60, 10, 2, { at: now - 900, workoutId: 'a' }),
       set(60, 10, 2, { at: now - 3 * 86_400_000, workoutId: 'b' }), set(60, 10, 2, { at: now - WEEK_MS - 1, workoutId: 'c' }),
     ], new Map([['e', exercise()]]), now)
-    expect(week.find((m) => m.muscle === 'pecho')).toEqual({ muscle: 'pecho', sessions: 2, sets: 3 })
-    expect(week.find((m) => m.muscle === 'triceps')).toEqual({ muscle: 'triceps', sessions: 0, sets: 1.5 })
+    expect(week.find((m) => m.muscle === 'pecho')).toEqual({ muscle: 'pecho', sessions: 2, direct: 3, indirect: 0 })
+    expect(week.find((m) => m.muscle === 'triceps')).toEqual({ muscle: 'triceps', sessions: 0, direct: 0, indirect: 1.5 })
   })
   it('compara el acumulado con cosas', () => {
     expect(funEquivalent(50)).toBeNull()

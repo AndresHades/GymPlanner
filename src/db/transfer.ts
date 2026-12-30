@@ -1,6 +1,6 @@
 import { db, saveProfile, uid } from './db'
 import {
-  KINDS, MUSCLES, PHASES,
+  defaultGoals, KINDS, MUSCLES, MUSCLE_KEYS, PHASES,
   type BodyWeight, type Exercise, type Item, type PhaseChange, type Profile,
   type Routine, type Session, type SetEntry, type Workout, DEFAULT_PROFILE,
 } from './types'
@@ -95,6 +95,19 @@ const readSet = (r: Raw): SetEntry => ({
 const readBodyWeight = (r: Raw): BodyWeight => ({ id: id(r.id, 'peso corporal'), at: num(r.at, 'fecha'), kg: num(r.kg, 'peso corporal', 1, 500) })
 const readPhase = (r: Raw): PhaseChange => ({ id: id(r.id, 'fase'), since: num(r.since, 'fecha'), phase: oneOf(r.phase, PHASES, 'fase') })
 
+/** Las copias de versiones anteriores no traen objetivos: se quedan los de serie. */
+const readGoals = (v: unknown): Profile['goals'] => {
+  const goals = defaultGoals()
+  if (v === undefined) return goals
+  const all = obj(v, 'objetivos')
+  for (const m of MUSCLE_KEYS) {
+    if (!Object.hasOwn(all, m)) continue
+    const g = obj(all[m], 'objetivos')
+    goals[m] = { sessions: num(g.sessions, 'objetivos', 0, 100), sets: num(g.sets, 'objetivos', 0, 1000) }
+  }
+  return goals
+}
+
 const readProfile = (r: Raw): Profile => ({
   id: 'me',
   onboarded: true,
@@ -106,6 +119,9 @@ const readProfile = (r: Raw): Profile => ({
   sound: bool(r.sound, 'perfil'),
   vibrate: bool(r.vibrate, 'perfil'),
   keepAwake: bool(r.keepAwake, 'perfil'),
+  showGoals: r.showGoals === undefined ? true : bool(r.showGoals, 'perfil'),
+  goals: readGoals(r.goals),
+  countIndirect: r.countIndirect === undefined ? true : bool(r.countIndirect, 'perfil'),
   lastBackupAt: orNull(r.lastBackupAt, (v) => num(v, 'perfil')),
 })
 
@@ -189,7 +205,7 @@ const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').trim().toL
 /** Añade la rutina de otra persona. Reutiliza tus ejercicios si coinciden y no modifica ninguno de los tuyos. */
 export async function importRoutine(text: string): Promise<{ id: string; title: string; newExercises: number }> {
   const { kind, data } = parse(text)
-  if (kind !== 'routine') throw new FileError('Es una copia de seguridad, no una rutina. Restáurala desde Perfil.')
+  if (kind !== 'routine') throw new FileError('Es una copia de seguridad, no una rutina. Restáurala desde Opciones.')
   const routine = readRoutine(obj(data.routine, 'rutina'))
   const sessions = list(data.sessions, 'sesiones').map(readSession)
   const incoming = list(data.exercises, 'ejercicios').map(readExercise)

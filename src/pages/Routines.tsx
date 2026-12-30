@@ -4,7 +4,7 @@ import { ChevronRight, Plus, Upload } from 'lucide-react'
 import { Link, useNavigate } from 'react-router'
 import { useExerciseSearch } from '../components/ExercisePicker'
 import { pickFile } from '../components/files'
-import { Head, MuscleChip } from '../components/ui'
+import { Head } from '../components/ui'
 import { createFromTemplate, TEMPLATE_LIST } from '../db/actions'
 import { db, saveProfile, uid } from '../db/db'
 import { FileError, importRoutine } from '../db/transfer'
@@ -78,7 +78,7 @@ function RoutineList() {
 }
 
 function ExerciseList() {
-  const { found, controls } = useExerciseSearch()
+  const { found, controls, muscleText } = useExerciseSearch()
   return (
     <>
       <Link className="btn primary big" to="/ejercicios/nuevo"><Plus size={22} />Crear ejercicio</Link>
@@ -87,8 +87,8 @@ function ExerciseList() {
         {found?.map((e) => (
           <li key={e.id}>
             <Link className="item" to={`/ejercicios/${e.id}`}>
-              <span className="grow"><b>{e.title}</b><span className="muted small">{e.compound ? 'Multiarticular' : 'Aislamiento'}</span></span>
-              <MuscleChip muscle={e.muscle} />
+              <span className="grow"><b>{e.title}</b><span className="muted small">{muscleText(e)} · {e.compound ? 'Multiarticular' : 'Aislamiento'}</span></span>
+              <ChevronRight color="var(--ink-2)" />
             </Link>
           </li>
         ))}

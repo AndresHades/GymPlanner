@@ -3,7 +3,7 @@ import Dexie from 'dexie'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { addSet, createFromTemplate, deleteWorkout, finishWorkout, nextSession, perfsOf, removeExercise, sessionsOf, startWorkout } from '../src/db/actions'
 import { CATALOG } from '../src/db/catalog'
-import { currentPhase, db, getProfile, saveProfile, setPhase } from '../src/db/db'
+import { currentPhase, db, getProfile, saveProfile, setGoal, setPhase } from '../src/db/db'
 import { exportBackup, exportRoutine, importRoutine, readBackup } from '../src/db/transfer'
 
 beforeEach(async () => {
@@ -106,6 +106,26 @@ describe('copias y rutinas compartidas', () => {
     expect(JSON.parse(await exportBackup()).data).toEqual(before)
   })
 
+  it('conserva los objetivos y acepta copias antiguas que no los traen', async () => {
+    await Promise.all([setGoal('biceps', { sets: 14 }), setGoal('biceps', { sessions: 3 }), setGoal('antebrazo', { sets: 0 })])
+    await saveProfile({ countIndirect: false, showGoals: false })
+    const text = await exportBackup()
+    const old = JSON.parse(text)
+    for (const k of ['goals', 'showGoals', 'countIndirect']) delete old.data.profile[k]
+    await readBackup(JSON.stringify(old)).restore()
+    expect(await getProfile()).toMatchObject({ showGoals: true, countIndirect: true, goals: { biceps: { sessions: 2, sets: 10 } } })
+    await readBackup(text).restore()
+    expect(await getProfile()).toMatchObject({ showGoals: false, countIndirect: false, goals: { biceps: { sessions: 3, sets: 14 }, antebrazo: { sessions: 2, sets: 0 } } })
+    old.data.profile.goals = { biceps: { sessions: -1, sets: 'x' } }
+    expect(() => readBackup(JSON.stringify(old))).toThrow()
+  })
+
+  it('un perfil guardado por la versión anterior recibe los valores nuevos', async () => {
+    const { goals: _g, showGoals: _s, countIndirect: _c, ...old } = await getProfile()
+    await db.profile.put({ ...old, birthYear: 1985 } as never)
+    expect(await getProfile()).toMatchObject({ birthYear: 1985, showGoals: true, countIndirect: true, goals: { pecho: { sessions: 2, sets: 10 } } })
+  })
+
   it('una copia dañada se rechaza sin tocar los datos', async () => {
     await createFromTemplate('fullbody')
     const good = JSON.parse(await exportBackup())
@@ -139,7 +159,7 @@ describe('copias y rutinas compartidas', () => {
 
   it('no confunde una copia con una rutina', async () => {
     const id = await createFromTemplate('fullbody')
-    await expect(importRoutine(await exportBackup())).rejects.toThrow('Perfil')
+    await expect(importRoutine(await exportBackup())).rejects.toThrow('Opciones')
     const { text } = await exportRoutine(id)
     expect(() => readBackup(text)).toThrow('Rutinas')
   })

@@ -2,7 +2,7 @@ import Dexie, { type EntityTable } from 'dexie'
 import { CATALOG } from './catalog'
 import {
   DEFAULT_PROFILE,
-  type BodyWeight, type Exercise, type Phase, type PhaseChange, type Profile,
+  type BodyWeight, type Exercise, type Goal, type Muscle, type Phase, type PhaseChange, type Profile,
   type Routine, type Session, type SetEntry, type Workout,
 } from './types'
 
@@ -56,6 +56,13 @@ export async function getProfile(): Promise<Profile> {
 export async function saveProfile(patch: Partial<Profile>): Promise<void> {
   await db.transaction('rw', db.profile, async () => {
     await db.profile.put({ ...(await getProfile()), ...patch })
+  })
+}
+
+export async function setGoal(muscle: Muscle, patch: Partial<Goal>): Promise<void> {
+  await db.transaction('rw', db.profile, async () => {
+    const { goals } = await getProfile()
+    await saveProfile({ goals: { ...goals, [muscle]: { ...goals[muscle], ...patch } } })
   })
 }
 

@@ -86,7 +86,7 @@ function Form({ initial, fresh }: { initial: Exercise; fresh: boolean }) {
                 <button key={m} type="button" className="toggle" aria-pressed={ex.secondary.includes(m)} onClick={() => set({ secondary: ex.secondary.includes(m) ? ex.secondary.filter((x) => x !== m) : [...ex.secondary, m] })}>{MUSCLES[m]}</button>
               ))}
             </div>
-            <small>Cuentan media serie en las estadísticas.</small>
+            <small>Cuentan media serie en las estadísticas, salvo que lo desactives en Opciones.</small>
           </div>
           <label className="label">
             Salto de peso (kg)

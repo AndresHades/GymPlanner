@@ -1,7 +1,7 @@
 # GymPlanner
 
 PWA para apuntar las series del gimnasio (peso, repeticiones y RIR) y medir la sobrecarga progresiva.
-Sin servidor ni cuentas: los datos se guardan en el móvil (IndexedDB) y se copian a mano desde Perfil.
+Sin servidor ni cuentas: los datos se guardan en el móvil (IndexedDB) y se copian a mano desde Opciones.
 
 ## Comandos
 
@@ -13,7 +13,7 @@ Sin servidor ni cuentas: los datos se guardan en el móvil (IndexedDB) y se copi
 | `npm run build` | Versión para publicar, en `dist/` |
 | `npm run icons` | Regenerar los iconos |
 
-En desarrollo, al final de Perfil hay un botón que carga medio año de datos de ejemplo. No sale en la versión publicada.
+En desarrollo, al final de Opciones hay un botón que carga medio año de datos de ejemplo. No sale en la versión publicada.
 
 ## Dónde está cada cosa
 

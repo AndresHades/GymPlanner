@@ -154,29 +154,31 @@ export function newRecords(ex: Exercise, before: Perf[], current: Perf): string[
 
 export interface MuscleWeek {
   muscle: Muscle
+  /** Días en que se trabajó como músculo principal. */
   sessions: number
-  sets: number
+  direct: number
+  /** Series en las que solo ayudó, ya contadas a 0,5. */
+  indirect: number
 }
 
 export const WEEK_MS = 7 * 86_400_000
 
 /**
- * Trabajo por grupo muscular en los últimos 7 días. Las sesiones cuentan solo el músculo principal;
- * en las series, los secundarios suman media (Pelland et al., método «fraccional»).
+ * Trabajo por grupo muscular en los últimos 7 días. Las series indirectas valen media: es el recuento que mejor
+ * explica el crecimiento muscular en Pelland et al. (metarregresión de 67 estudios, sin revisión por pares).
  */
 export function muscleWeek(sets: SetEntry[], exercises: Map<string, Exercise>, now = Date.now()): MuscleWeek[] {
-  const sessions = new Map<Muscle, Set<string>>()
-  const count = new Map<Muscle, number>()
+  const rows = new Map(MUSCLE_KEYS.map((m) => [m, { days: new Set<string>(), direct: 0, indirect: 0 }]))
   for (const s of sets) {
     if (s.at <= now - WEEK_MS || s.at > now) continue
     const ex = exercises.get(s.exerciseId)
     if (!ex) continue
-    if (!sessions.has(ex.muscle)) sessions.set(ex.muscle, new Set())
-    sessions.get(ex.muscle)!.add(s.workoutId)
-    count.set(ex.muscle, (count.get(ex.muscle) ?? 0) + 1)
-    for (const m of ex.secondary) if (m !== ex.muscle) count.set(m, (count.get(m) ?? 0) + 0.5)
+    const main = rows.get(ex.muscle)!
+    main.days.add(s.workoutId)
+    main.direct++
+    for (const m of ex.secondary) if (m !== ex.muscle) rows.get(m)!.indirect += 0.5
   }
-  return MUSCLE_KEYS.map((muscle) => ({ muscle, sessions: sessions.get(muscle)?.size ?? 0, sets: count.get(muscle) ?? 0 }))
+  return [...rows].map(([muscle, r]) => ({ muscle, sessions: r.days.size, direct: r.direct, indirect: r.indirect }))
 }
 
 /** Comparaciones aproximadas, solo por diversión. */

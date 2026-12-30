@@ -9,13 +9,14 @@ import { Sheet } from './ui'
 const norm = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** @param action botón a la derecha del buscador; recibe el texto escrito. */
-export function useExerciseSearch(exclude: string[] = [], action?: (text: string) => ReactNode) {
+export function useExerciseSearch(action?: (text: string) => ReactNode) {
   const [text, setText] = useState('')
   const [muscle, setMuscle] = useState<Muscle | null>(null)
   const all = useLiveQuery(() => db.exercises.filter((e) => !e.archived).toArray())
   const found = all
-    ?.filter((e) => !exclude.includes(e.id) && (!muscle || e.muscle === muscle) && norm(`${e.title} ${MUSCLES[e.muscle]}`).includes(norm(text.trim())))
-    .sort((a, b) => a.title.localeCompare(b.title, 'es'))
+    ?.filter((e) => (!muscle || e.muscle === muscle || e.secondary.includes(muscle)) && norm(`${e.title} ${MUSCLES[e.muscle]}`).includes(norm(text.trim())))
+    // Con un grupo elegido, primero los que lo trabajan como principal y después donde solo ayuda.
+    .sort((a, b) => Number(b.muscle === muscle) - Number(a.muscle === muscle) || a.title.localeCompare(b.title, 'es'))
   const controls = (
     <div className="stack">
       <div className="row">
@@ -29,7 +30,9 @@ export function useExerciseSearch(exclude: string[] = [], action?: (text: string
       </div>
     </div>
   )
-  return { found, controls }
+  /** «Espalda», o «Espalda, ayuda Isquios» si sale por un músculo secundario. */
+  const muscleText = (e: Exercise) => MUSCLES[e.muscle] + (muscle && e.muscle !== muscle ? `, ayuda ${MUSCLES[muscle]}` : '')
+  return { found, controls, muscleText }
 }
 
 /**
@@ -44,7 +47,7 @@ export function ExercisePicker({ exclude, target, onPick, onClose }: { exclude: 
     if (picked.length) onPick(picked)
     navigate(`/ejercicios/nuevo?${new URLSearchParams({ ...target, titulo })}`)
   }
-  const { found, controls } = useExerciseSearch(exclude, (text) => (
+  const { found, controls, muscleText } = useExerciseSearch((text) => (
     <button type="button" className="btn primary square" aria-label="Crear ejercicio nuevo" title="Crear ejercicio nuevo" onClick={() => create(text)}><Plus /></button>
   ))
   const toggle = (e: Exercise) => setPicked((p) => (p.some((x) => x.id === e.id) ? p.filter((x) => x.id !== e.id) : [...p, e]))
@@ -61,12 +64,13 @@ export function ExercisePicker({ exclude, target, onPick, onClose }: { exclude: 
       {controls}
       <ul className="list">
         {found?.map((e) => {
+          const already = exclude.includes(e.id)
           const on = picked.some((x) => x.id === e.id)
           return (
             <li key={e.id}>
-              <button className="item" aria-pressed={on} onClick={() => toggle(e)}>
-                <span className="grow"><b>{e.title}</b><span className="muted small">{MUSCLES[e.muscle]} · {e.compound ? 'Multiarticular' : 'Aislamiento'}</span></span>
-                {on ? <Check color="var(--good)" strokeWidth={3} /> : <Plus />}
+              <button className="item" disabled={already} aria-pressed={on} onClick={() => toggle(e)}>
+                <span className="grow"><b>{e.title}</b><span className="muted small">{already ? `Ya está en ${'sesion' in target ? 'la sesión' : 'el entreno'}` : `${muscleText(e)} · ${e.compound ? 'Multiarticular' : 'Aislamiento'}`}</span></span>
+                {already ? <Check /> : on ? <Check color="var(--good)" strokeWidth={3} /> : <Plus />}
               </button>
             </li>
           )

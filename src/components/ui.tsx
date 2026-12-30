@@ -238,22 +238,19 @@ export function Barbell({ done, total }: { done: number; total: number }) {
   )
 }
 
-/** Disco de 25 kg de la portada. */
+/** Disco de la portada. Sin texto ni zonas claras: el título de la sesión, en blanco, le pasa por encima. */
 export const Plate = () => (
   <svg className="plate" viewBox="-200 -200 400 400" aria-hidden="true">
     <circle r="198" fill="var(--field-deep)" />
     <circle r="186" fill="light-dark(#d62a3a, #bd2130)" />
     <circle r="150" fill="none" stroke="var(--field-deep)" strokeWidth="7" />
     <circle r="92" fill="var(--field-deep)" />
-    <circle r="84" fill="#e9eaec" />
-    <path d="M-84 0A84 84 0 0 1 84 0Z" fill="#fff" />
-    <circle r="50" fill="none" stroke="#c3c5ca" strokeWidth="5" />
+    <circle r="84" fill="#6f0f1a" />
+    <path d="M-84 0A84 84 0 0 1 84 0Z" fill="#7d1220" />
+    <circle r="50" fill="none" stroke="#a31624" strokeWidth="5" />
     <circle r="27" fill="#17181a" />
     {[340, 100, 220].map((a) => (
       <rect key={a} x="-34" y="-135" width="68" height="30" rx="15" fill="var(--field-deep)" transform={`rotate(${a})`} />
     ))}
-    <g fill="#fff" fontWeight="800" fontSize="42" textAnchor="middle" style={{ fontStretch: '80%' }}>
-      <text transform="rotate(-80) translate(0 -106)">25 KG</text>
-    </g>
   </svg>
 )

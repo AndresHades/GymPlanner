@@ -47,7 +47,7 @@ export interface Exercise {
   title: string
   description: string
   muscle: Muscle
-  /** Músculos que ayudan. Cuentan media serie en las estadísticas. */
+  /** Músculos que ayudan. Cuentan media serie en las estadísticas, salvo que se desactive en Opciones. */
   secondary: Muscle[]
   kind: Kind
   /** true = multiarticular, false = aislamiento. Decide el descanso y el salto de carga. */
@@ -125,6 +125,19 @@ export interface PhaseChange {
   phase: Phase
 }
 
+/** Objetivo semanal de un grupo muscular. 0 = sin objetivo. */
+export interface Goal {
+  sessions: number
+  sets: number
+}
+
+/**
+ * Referencia orientativa para ganar músculo: unas 10 series por grupo y semana (ACSM, 2026) y 2 sesiones.
+ * No hay cifras fiables por músculo, edad o sexo; por eso es igual para todos y se puede cambiar.
+ */
+export const DEFAULT_GOAL: Goal = { sessions: 2, sets: 10 }
+export const defaultGoals = () => Object.fromEntries(MUSCLE_KEYS.map((m) => [m, { ...DEFAULT_GOAL }])) as Record<Muscle, Goal>
+
 export interface Profile {
   id: 'me'
   onboarded: boolean
@@ -137,6 +150,11 @@ export interface Profile {
   sound: boolean
   vibrate: boolean
   keepAwake: boolean
+  /** Barras de progreso en la semana; si no, solo el total. */
+  showGoals: boolean
+  goals: Record<Muscle, Goal>
+  /** Las series en las que un músculo solo ayuda cuentan media. */
+  countIndirect: boolean
   lastBackupAt: number | null
 }
 
@@ -151,5 +169,8 @@ export const DEFAULT_PROFILE: Profile = {
   sound: true,
   vibrate: true,
   keepAwake: true,
+  showGoals: true,
+  goals: defaultGoals(),
+  countIndirect: true,
   lastBackupAt: null,
 }

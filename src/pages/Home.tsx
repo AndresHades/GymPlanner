@@ -83,7 +83,7 @@ export function Home({ profile }: { profile: Profile }) {
             <div className="grow stack tight">
               <h3>Haz una copia de seguridad</h3>
               <p className="small">Tus datos solo están en este móvil.</p>
-              <button className="link" onClick={() => navigate('/perfil')}>Ir a Perfil</button>
+              <button className="link" onClick={() => navigate('/opciones')}>Ir a Opciones</button>
             </div>
           </div>
         )}

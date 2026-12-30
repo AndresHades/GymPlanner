@@ -1,30 +1,38 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChevronRight } from 'lucide-react'
+import { Check, ChevronRight } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router'
 import { PhaseChart, type Point } from '../components/PhaseChart'
 import { setText } from '../components/SetSheet'
 import { Head, PhaseChip, Segmented } from '../components/ui'
 import { perfsOf } from '../db/actions'
-import { db } from '../db/db'
+import { db, getProfile } from '../db/db'
 import { MUSCLES, PHASES, type Exercise } from '../db/types'
 import { fmt, fmtDate, fmtDay, fmtMass, fmtMonth, plural } from '../domain/format'
 import { funEquivalent, metricsFor, muscleWeek, records, setVolume, WEEK_MS, type MetricKey, type Perf } from '../domain/metrics'
 
 function Week() {
-  const [by, setBy] = useState<'sessions' | 'sets'>('sessions')
+  const [by, setBy] = useState<'sets' | 'sessions'>('sets')
   const data = useLiveQuery(async () => {
     const now = Date.now()
-    const sets = await db.sets.where('at').above(now - WEEK_MS).toArray()
-    const exercises = new Map((await db.exercises.toArray()).map((e) => [e.id, e]))
+    const [profile, sets, list] = await Promise.all([getProfile(), db.sets.where('at').above(now - WEEK_MS).toArray(), db.exercises.toArray()])
+    const exercises = new Map(list.map((e) => [e.id, e]))
     const volume = sets.reduce((a, s) => {
       const ex = exercises.get(s.exerciseId)
       return a + (ex ? setVolume(ex, s) : 0)
     }, 0)
-    return { rows: muscleWeek(sets, exercises, now), workouts: new Set(sets.map((s) => s.workoutId)).size, sets: sets.length, volume }
+    return { profile, rows: muscleWeek(sets, exercises, now), workouts: new Set(sets.map((s) => s.workoutId)).size, sets: sets.length, volume }
   })
   if (!data) return null
-  const max = Math.max(1, ...data.rows.map((r) => r[by]))
+  const { showGoals, goals, countIndirect } = data.profile
+  const rows = data.rows.map((r) => {
+    const main = by === 'sets' ? r.direct : r.sessions
+    const extra = by === 'sets' && countIndirect ? r.indirect : 0
+    const goal = showGoals ? goals[r.muscle][by] : 0
+    return { muscle: r.muscle, main, extra, total: main + extra, goal, done: goal > 0 && main + extra >= goal }
+  })
+  const withGoal = rows.filter((r) => r.goal > 0)
+  const split = by === 'sets' && countIndirect
   return (
     <>
       <section className="stack">
@@ -37,16 +45,41 @@ function Week() {
       </section>
       <section className="stack">
         <h2>Por grupo muscular</h2>
-        <Segmented label="Contar" value={by} onChange={setBy} options={[{ value: 'sessions', label: 'Sesiones' }, { value: 'sets', label: 'Series' }]} />
-        <ul className="bars">
-          {data.rows.map((r) => (
-            <li key={r.muscle}>
-              <span>{MUSCLES[r.muscle]}</span>
-              <span className="track"><i style={{ width: `${(r[by] / max) * 86}%` }} /><b className={r[by] ? 'num' : 'num zero'}>{fmt(r[by], 1)}</b></span>
-            </li>
-          ))}
+        <Segmented label="Contar" value={by} onChange={setBy} options={[{ value: 'sets', label: 'Series' }, { value: 'sessions', label: 'Sesiones' }]} />
+        {withGoal.length > 0 && <p>Objetivo cumplido en <b>{withGoal.filter((r) => r.done).length} de {withGoal.length}</b> grupos</p>}
+        <ul className={showGoals ? 'bars' : 'bars totals'}>
+          {rows.map((r) => {
+            // Si se supera el objetivo, la barra llena representa el total.
+            const scale = Math.max(r.total, r.goal)
+            return (
+              <li key={r.muscle} className={r.done ? 'done' : ''}>
+                <span>{MUSCLES[r.muscle]}</span>
+                {showGoals && (r.goal > 0
+                  ? <span className="meter" aria-hidden="true">{r.main > 0 && <i style={{ width: `${(r.main / scale) * 100}%` }} />}{r.extra > 0 && <i className="extra" style={{ width: `${(r.extra / scale) * 100}%` }} />}</span>
+                  : <span className="muted small">Sin objetivo</span>)}
+                <span className="count">
+                  {r.done && <Check size={16} strokeWidth={3} aria-label="Objetivo cumplido" />}
+                  <span><b>{fmt(r.total, 1)}</b>{r.goal > 0 && ` de ${r.goal}`}</span>
+                </span>
+              </li>
+            )
+          })}
         </ul>
-        <p className="hint">{by === 'sessions' ? 'Días en los que has trabajado cada grupo como músculo principal.' : 'Los músculos que ayudan en un ejercicio suman media serie.'}</p>
+        {split && withGoal.length > 0 && <div className="legend"><span><i className="key" />Directas</span><span><i className="key extra" />Indirectas (0,5 cada una)</span></div>}
+        <p className="hint">
+          {by === 'sessions' ? 'Días en los que has trabajado cada grupo como músculo principal.'
+            : countIndirect ? 'Si un músculo solo ayuda en un ejercicio, cada serie le suma 0,5.' : 'Solo cuentan las series en las que el músculo es el principal.'}
+          {withGoal.length > 0 && ' Los objetivos son orientativos y se cambian en Opciones.'}
+        </p>
+        {split && (
+          <details className="more">
+            <summary>Ver como tabla</summary>
+            <table className="plain">
+              <thead><tr><th>Grupo</th><th>Directas</th><th>Indirectas</th><th>Total</th></tr></thead>
+              <tbody>{rows.map((r) => <tr key={r.muscle}><td>{MUSCLES[r.muscle]}</td><td>{fmt(r.main, 1)}</td><td>{fmt(r.extra, 1)}</td><td>{fmt(r.total, 1)}</td></tr>)}</tbody>
+            </table>
+          </details>
+        )}
       </section>
     </>
   )

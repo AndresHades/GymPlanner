@@ -1,5 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
-import { ChartColumn, ClipboardList, Dumbbell, UserRound } from 'lucide-react'
+import { ChartColumn, ClipboardList, Dumbbell, Settings } from 'lucide-react'
 import { HashRouter, NavLink, Route, Routes, useLocation } from 'react-router'
 import { useRegisterSW } from 'virtual:pwa-register/react'
 import { ErrorBoundary } from './components/ErrorBoundary'
@@ -10,7 +10,7 @@ import { ExerciseEdit } from './pages/ExerciseEdit'
 import { Home } from './pages/Home'
 import { Logger } from './pages/Logger'
 import { Onboarding } from './pages/Onboarding'
-import { ProfilePage } from './pages/Profile'
+import { Options } from './pages/Options'
 import { RoutineEdit, SessionEdit } from './pages/RoutineEdit'
 import { Routines } from './pages/Routines'
 import { Stats } from './pages/Stats'
@@ -21,7 +21,7 @@ const NAV = [
   { to: '/', label: 'Entrenar', icon: Dumbbell },
   { to: '/rutinas', label: 'Rutinas', icon: ClipboardList },
   { to: '/stats', label: 'Estadísticas', icon: ChartColumn },
-  { to: '/perfil', label: 'Perfil', icon: UserRound },
+  { to: '/opciones', label: 'Opciones', icon: Settings },
 ]
 
 /** Registra el service worker (uso sin conexión) y avisa de versiones nuevas. Debe estar montado siempre. */
@@ -58,7 +58,8 @@ function Shell() {
         <Route path="/stats" element={<Stats tab="semana" />} />
         <Route path="/stats/ejercicio/:id?" element={<Stats tab="ejercicio" />} />
         <Route path="/stats/historial" element={<Stats tab="historial" />} />
-        <Route path="/perfil" element={<ProfilePage profile={profile} />} />
+        <Route path="/opciones" element={<Options tab="config" profile={profile} />} />
+        <Route path="/opciones/perfil" element={<Options tab="perfil" profile={profile} />} />
         <Route path="*" element={<Home profile={profile} />} />
       </Routes>
       {!logging && <RestBar />}

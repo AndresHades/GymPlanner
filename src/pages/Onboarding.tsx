@@ -44,7 +44,7 @@ export function Onboarding() {
         <div className="label">
           ¿En qué fase estás?
           <PhasePicker value={phase} onChange={setPhaseValue} />
-          <small>Colorea tus gráficas. Podrás cambiarla en Perfil.</small>
+          <small>Colorea tus gráficas. Podrás cambiarla en Opciones, pestaña Perfil.</small>
         </div>
         <button className="btn primary big" onClick={() => void start()}>Empezar</button>
         <button className="link" onClick={() => void restore()}>Ya la usaba: restaurar una copia</button>
