@@ -1,4 +1,4 @@
-# GymCount
+# GymPlanner
 
 PWA para apuntar las series del gimnasio (peso, repeticiones y RIR) y medir la sobrecarga progresiva.
 Sin servidor ni cuentas: los datos se guardan en el móvil (IndexedDB) y se copian a mano desde Perfil.

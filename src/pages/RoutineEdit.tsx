@@ -51,7 +51,7 @@ export function RoutineEdit() {
   }
   const send = async () => {
     const r = await exportRoutine(id)
-    const how = await share(`gymcount-${slug(r.title)}`, r.text, r.title)
+    const how = await share(`gymplanner-${slug(r.title)}`, r.text, r.title)
     if (how === 'downloaded') toast('Rutina guardada en Descargas: envía ese fichero')
   }
   const remove = async () => {

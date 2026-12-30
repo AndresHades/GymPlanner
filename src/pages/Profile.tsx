@@ -60,10 +60,10 @@ export function ProfilePage({ profile }: { profile: Profile }) {
 
   const backup = async (how: 'save' | 'send') => {
     const now = new Date()
-    const name = `gymcount-copia-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+    const name = `gymplanner-copia-${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
     const text = await exportBackup()
     if (how === 'save') download(name, text)
-    else if ((await share(name, text, 'Copia de GymCount')) === 'cancelled') return
+    else if ((await share(name, text, 'Copia de GymPlanner')) === 'cancelled') return
     await saveProfile({ lastBackupAt: Date.now() })
     toast(how === 'save' ? 'Copia guardada en Descargas' : 'Copia creada')
   }
@@ -148,7 +148,7 @@ export function ProfilePage({ profile }: { profile: Profile }) {
             Cargar datos de ejemplo (solo en desarrollo, borra lo que haya)
           </button>
         )}
-        <p className="muted small">GymCount 1.0</p>
+        <p className="muted small">GymPlanner 1.0</p>
       </div>
     </main>
   )

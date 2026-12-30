@@ -13,9 +13,10 @@ export default defineConfig({
       includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
+        // Identidad de la app instalada: si cambia, Android la trata como otra app distinta.
         id: 'gymcount',
-        name: 'GymCount',
-        short_name: 'GymCount',
+        name: 'GymPlanner',
+        short_name: 'GymPlanner',
         description: 'Apunta tus series y mide tu progreso en el gimnasio.',
         lang: 'es',
         start_url: './',

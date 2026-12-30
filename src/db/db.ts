@@ -6,6 +6,7 @@ import {
   type Routine, type Session, type SetEntry, type Workout,
 } from './types'
 
+// La app se llamó GymCount: este nombre interno no se cambia, o quien ya la usa perdería sus datos.
 export const db = new Dexie('gymcount') as Dexie & {
   exercises: EntityTable<Exercise, 'id'>
   routines: EntityTable<Routine, 'id'>

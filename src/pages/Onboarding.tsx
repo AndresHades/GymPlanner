@@ -28,7 +28,7 @@ export function Onboarding() {
     <main className="screen">
       <div className="field hero" style={{ minHeight: 250 }}>
         <Plate />
-        <h1>GymCount</h1>
+        <h1>GymPlanner</h1>
         <p style={{ maxWidth: '22em' }}>Apunta tus series y comprueba si progresas. Todo se guarda en este móvil.</p>
       </div>
       <div className="body">

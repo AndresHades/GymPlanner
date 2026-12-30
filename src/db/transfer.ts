@@ -7,6 +7,7 @@ import {
 
 /** Copia de seguridad (todo) y rutina compartida (sin datos personales). El fichero viene de fuera: se valida campo a campo. */
 
+// Marca interna de los ficheros: se mantiene la original para que las copias antiguas sigan valiendo.
 const APP = 'gymcount'
 const VERSION = 1
 
@@ -136,10 +137,10 @@ function parse(text: string): { kind: 'backup' | 'routine'; exportedAt: number |
   try {
     json = JSON.parse(text)
   } catch {
-    throw new FileError('Este fichero no es de GymCount.')
+    throw new FileError('Este fichero no es de GymPlanner.')
   }
   const r = obj(json, 'formato')
-  if (r.app !== APP) throw new FileError('Este fichero no es de GymCount.')
+  if (r.app !== APP) throw new FileError('Este fichero no es de GymPlanner.')
   if (typeof r.version !== 'number' || r.version > VERSION) throw new FileError('El fichero es de una versión más nueva. Actualiza la app.')
   const kind = r.kind === 'backup' || r.kind === 'routine' ? r.kind : fail('tipo de fichero')
   return { kind, exportedAt: typeof r.exportedAt === 'number' ? r.exportedAt : null, data: obj(r.data, 'datos') }
