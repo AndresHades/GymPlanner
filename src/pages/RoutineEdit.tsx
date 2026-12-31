@@ -100,14 +100,14 @@ function ItemSheet({ item, ex, onSave, onRemove, onClose }: { item: Item; ex: Ex
   const step = time ? 5 : 1
   return (
     <Sheet title={ex.title} onClose={onClose}>
-      <Stepper label="series" value={v.sets} min={1} max={20} onChange={(n) => setV({ ...v, sets: n || 1 })} />
+      <Stepper label="series" note="Sin contar el calentamiento." value={v.sets} min={1} max={20} onChange={(n) => setV({ ...v, sets: n || 1 })} />
       <div className="two">
         <Stepper label={`${unit}, mínimo`} value={v.repMin} step={step} min={1} max={600} onChange={(n) => setV({ ...v, repMin: n || 1, repMax: Math.max(v.repMax, n || 1) })} />
         <Stepper label={`${unit}, máximo`} value={v.repMax} step={step} min={1} max={600} onChange={(n) => setV({ ...v, repMax: n || 1 })} />
       </div>
       {!time && <RirPicker label="RIR" value={v.rir} onChange={(rir) => setV({ ...v, rir })} />}
       <p className="hint">
-        {time ? 'Cuando llegues al máximo en todas las series, la app te propondrá añadir lastre.' : 'RIR son las repeticiones que te guardas. Cuando llegues al máximo en todas las series, la app te propondrá subir el peso.'}
+        {time ? 'Cuando llegues al máximo en todas las series, la app te propondrá añadir lastre.' : 'RIR son las repeticiones que te guardas. Cuando llegues al máximo en todas las series con el mismo peso, la app te propondrá subirlo.'}
       </p>
       <button className="btn primary big" onClick={() => { onSave({ ...v, repMin: Math.min(v.repMin, v.repMax) }); onClose() }}>Guardar objetivo</button>
       <button className="btn danger" onClick={() => { onRemove(); onClose() }}>Quitar de la sesión</button>

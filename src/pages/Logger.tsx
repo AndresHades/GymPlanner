@@ -147,6 +147,7 @@ export function Logger({ profile }: { profile: Profile }) {
               </table>
             </div>
           )}
+          {sets.length === 0 && <p className="hint">Apunta solo las series de trabajo, no las de calentamiento.</p>}
           {ex.description && sets.length === 0 && <p className="muted small">{ex.description}</p>}
           {finished && (
             <button className="btn solid" onClick={() => navigate(after ? `/entreno/${after.id}` : '/entreno', { replace: true })}>

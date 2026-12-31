@@ -114,8 +114,16 @@ describe('progresión', () => {
   })
   it('no cuenta sesiones con otro peso, menos series o demasiado esfuerzo', () => {
     expect(suggest(exercise(), target, [top(2), top(1, 57.5)], 35, null).kind).toBe('hold')
-    expect(suggest(exercise(), target, [perf(2, [set(60, 12), set(60, 12)]), top(1)], 35, null).kind).toBe('reps-up')
-    expect(suggest(exercise(), target, [top(2, 60, 12, 0), top(1, 60, 12, 0)], 35, null).kind).toBe('reps-up')
+    expect(suggest(exercise(), target, [perf(2, [set(60, 12), set(60, 12)]), top(1)], 35, null).kind).toBe('hold')
+    expect(suggest(exercise(), target, [top(2, 60, 12, 0), top(1, 60, 12, 0)], 35, null).kind).toBe('hold')
+  })
+  it('explica por qué no cuenta una sesión en la que se llegó a las repeticiones', () => {
+    const say = (sets: SetEntry[], o: Partial<Exercise> = {}) => { const s = suggest(exercise(o), target, [perf(1, sets)], 35, null); return `${s.title}. ${s.detail}` }
+    expect(say([set(2, 12), set(3, 12), set(3, 12)])).toBe('Repite con 3 kg. Llegaste a 12 repeticiones, pero te faltó 1 serie con 3 kg para completar las 3 previstas.')
+    expect(say([set(3, 12)])).toContain('te faltaron 2 series con 3 kg')
+    expect(say([set(0, 12), set(0, 12)], { kind: 'bodyweight' })).toBe('Repite sin lastre. Llegaste a 12 repeticiones, pero te faltó 1 serie para completar las 3 previstas.')
+    expect(say([set(3, 12, 0), set(3, 12, 0), set(3, 12, 1)])).toBe('Repite con 3 kg. Llegaste a 12 repeticiones, pero muy cerca del fallo. Repite dejando 2 en la recámara.')
+    expect(say([set(2, 12), set(3, 9), set(3, 8)])).toContain('Suma una repetición con 3 kg')
   })
   it('si el salto supera el 10 % pide antes más repeticiones', () => {
     const ex = exercise({ dumbbell: true, compound: false, step: 2 })

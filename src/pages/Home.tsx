@@ -30,7 +30,7 @@ export function Home({ profile }: { profile: Profile }) {
     const since = await db.workouts.where('startedAt').above(profile.lastBackupAt ?? 0).count()
     return {
       active, activeSets, routines, routine, sessions, lastOf, since,
-      next: nextSession(sessions, done.at(-1)?.sessionId),
+      next: nextSession(sessions, lastOf),
       exercises: new Map(exercises.map((e) => [e.id, e])),
     }
   }, [profile.activeRoutineId, profile.lastBackupAt])
@@ -62,7 +62,7 @@ export function Home({ profile }: { profile: Profile }) {
           </>
         ) : next && routine ? (
           <>
-            <p>Hoy te toca</p>
+            <p>Siguiente sesión</p>
             <h1>{next.title}</h1>
             <div className="row wrap" style={{ gap: 6 }}>{muscles(next).map((m) => <MuscleChip key={m} muscle={m} />)}</div>
             <p>{last(next)}</p>

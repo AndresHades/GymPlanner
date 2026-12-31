@@ -181,8 +181,9 @@ export function NumberInput({ value, onChange, decimals = 2, className = 'input'
   )
 }
 
-export function Stepper({ label, value, onChange, step = 1, min = 0, max = 999, decimals = 0 }: {
+export function Stepper({ label, note, value, onChange, step = 1, min = 0, max = 999, decimals = 0 }: {
   label: string
+  note?: string
   value: number | null
   onChange: (v: number | null) => void
   step?: number
@@ -197,6 +198,7 @@ export function Stepper({ label, value, onChange, step = 1, min = 0, max = 999, 
       <label>
         <NumberInput value={value} onChange={onChange} decimals={decimals} className="" placeholder="0" />
         {label}
+        {note && <small>{note}</small>}
       </label>
       <button type="button" aria-label={`Más ${label}`} onClick={() => move(1)}><Plus /></button>
     </div>

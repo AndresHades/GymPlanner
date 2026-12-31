@@ -53,14 +53,23 @@ export function bump(weight: number, pct: number, step: number): number {
 
 const amount = (ex: Pick<Exercise, 'kind'>, s: SetEntry) => (ex.kind === 'time' ? s.seconds : s.reps)
 
-/** ¿Se llegó arriba del rango en todas las series previstas sin pasarse del esfuerzo objetivo? */
-function metTop(ex: Exercise, t: Target, p: Perf, top = t.repMax): boolean {
+/** Cómo quedó el entreno frente al objetivo. Solo cuentan las series con el peso de trabajo o más. */
+function outcome(ex: Exercise, t: Target, p: Perf, top = t.repMax) {
   const w = workingWeight(p.sets)
   const work = p.sets.filter((s) => s.weight >= w)
-  if (work.length < t.sets || work.some((s) => amount(ex, s) < top)) return false
   const rirs = work.map((s) => s.rir).filter((r) => r !== null)
-  // Un punto de margen: al estimar el RIR es normal equivocarse en torno a una repetición.
-  return rirs.length === 0 || rirs.reduce((a, b) => a + b, 0) / rirs.length >= t.rir - 1
+  return {
+    reached: work.every((s) => amount(ex, s) >= top),
+    missing: Math.max(0, t.sets - work.length),
+    // Un punto de margen: al estimar el RIR es normal equivocarse en torno a una repetición.
+    tooHard: rirs.length > 0 && rirs.reduce((a, b) => a + b, 0) / rirs.length < t.rir - 1,
+  }
+}
+
+/** ¿Se llegó arriba del rango en todas las series previstas sin pasarse del esfuerzo objetivo? */
+function metTop(ex: Exercise, t: Target, p: Perf, top = t.repMax): boolean {
+  const o = outcome(ex, t, p, top)
+  return o.reached && o.missing === 0 && !o.tooHard
 }
 
 /** @param history entrenos anteriores de este ejercicio, del más reciente al más antiguo. */
@@ -121,6 +130,18 @@ export function suggest(ex: Exercise, t: Target, history: Perf[], age: number | 
       kind: 'hold',
       title: `Repite ${withLoad}`,
       detail: `Objetivo cumplido. Si lo consigues ${left === 1 ? 'una sesión más' : `${left} sesiones más`}, toca subir.`,
+    }
+  }
+
+  // Llegó a las repeticiones, pero el entreno no cuenta como cumplido: hay que decir por qué.
+  const o = outcome(ex, t, last)
+  if (o.reached) {
+    return {
+      kind: 'hold',
+      title: `Repite ${withLoad}`,
+      detail: o.missing > 0
+        ? `Llegaste a ${t.repMax} ${unit}, pero te ${o.missing === 1 ? 'faltó 1 serie' : `faltaron ${o.missing} series`}${w > 0 ? ` ${withLoad}` : ''} para completar las ${t.sets} previstas.`
+        : `Llegaste a ${t.repMax} ${unit}, pero muy cerca del fallo. Repite dejando ${t.rir} en la recámara.`,
     }
   }
 

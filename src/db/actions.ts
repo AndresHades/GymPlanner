@@ -16,10 +16,23 @@ export async function sessionsOf(routineId: string): Promise<Session[]> {
   return (await db.sessions.where('routineId').equals(routineId).toArray()).sort((a, b) => a.position - b.position)
 }
 
-/** La sesión que toca: la siguiente a la última hecha de esa rutina, dando la vuelta al final. */
-export function nextSession(sessions: Session[], lastSessionId: string | null | undefined): Session | undefined {
-  const i = sessions.findIndex((s) => s.id === lastSessionId)
-  return sessions[(i + 1) % sessions.length]
+/**
+ * La sesión que toca: la que lleva más tiempo sin hacerse, con las nunca hechas primero. Si empatan, por orden.
+ * @param lastOf cuándo se hizo cada sesión por última vez.
+ */
+export function nextSession(sessions: Session[], lastOf: ReadonlyMap<string | null, number>): Session | undefined {
+  const at = (s: Session) => lastOf.get(s.id) ?? 0
+  return sessions.reduce<Session | undefined>((best, s) => (best && at(best) <= at(s) ? best : s), undefined)
+}
+
+/** Últimos ejercicios con alguna serie apuntada, del más reciente al más antiguo, y cuándo se hicieron. */
+export async function recentExercises(limit = 20): Promise<Map<string, number>> {
+  const usable = new Set(await db.exercises.filter((e) => !e.archived).primaryKeys())
+  const recent = new Map<string, number>()
+  await db.sets.orderBy('at').reverse().until(() => recent.size >= limit).each((s) => {
+    if (usable.has(s.exerciseId) && !recent.has(s.exerciseId)) recent.set(s.exerciseId, s.at)
+  })
+  return recent
 }
 
 export async function startWorkout(session: Session | null): Promise<Workout> {

@@ -1,7 +1,7 @@
 import 'fake-indexeddb/auto'
 import Dexie from 'dexie'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { addSet, createFromTemplate, deleteWorkout, finishWorkout, nextSession, perfsOf, removeExercise, sessionsOf, startWorkout } from '../src/db/actions'
+import { addSet, createFromTemplate, deleteWorkout, finishWorkout, nextSession, perfsOf, recentExercises, removeExercise, sessionsOf, startWorkout } from '../src/db/actions'
 import { CATALOG } from '../src/db/catalog'
 import { currentPhase, db, getProfile, saveProfile, setGoal, setPhase } from '../src/db/db'
 import { exportBackup, exportRoutine, importRoutine, readBackup } from '../src/db/transfer'
@@ -45,10 +45,29 @@ describe('base de datos', () => {
 
   it('propone la sesión siguiente y vuelve a empezar', async () => {
     const s = await sessionsOf(await createFromTemplate('fullbody'))
-    expect(nextSession(s, null)?.title).toBe('Día 1')
-    expect(nextSession(s, s[0]!.id)?.title).toBe('Día 2')
-    expect(nextSession(s, s[2]!.id)?.title).toBe('Día 1')
-    expect(nextSession([], null)).toBeUndefined()
+    const next = (...done: [day: number, at: number][]) => nextSession(s, new Map(done.map(([d, at]) => [s[d - 1]!.id, at])))?.title
+    expect(next()).toBe('Día 1')
+    expect(next([1, 10])).toBe('Día 2')
+    expect(next([1, 10], [2, 20])).toBe('Día 3')
+    expect(next([1, 10], [2, 20], [3, 30])).toBe('Día 1')
+    expect(next([1, 40], [2, 20], [3, 30])).toBe('Día 2')
+    // Saltarse una: vuelve a por ella, tanto si nunca se hizo como si es la más antigua.
+    expect(next([1, 10], [3, 20])).toBe('Día 2')
+    expect(next([1, 40], [2, 20], [3, 50])).toBe('Día 2')
+    expect(nextSession([], new Map())).toBeUndefined()
+  })
+
+  it('lista los ejercicios recientes, sin repetir ni incluir los borrados', async () => {
+    expect((await recentExercises()).size).toBe(0)
+    const w = await startWorkout(null)
+    for (const id of ['base-sentadilla', 'base-peso-muerto', 'base-hip-thrust', 'base-sentadilla']) {
+      await log(w.id, id)
+      await new Promise((r) => setTimeout(r, 3))
+    }
+    expect([...(await recentExercises()).keys()]).toEqual(['base-sentadilla', 'base-hip-thrust', 'base-peso-muerto'])
+    expect([...(await recentExercises(2)).keys()]).toEqual(['base-sentadilla', 'base-hip-thrust'])
+    await removeExercise('base-hip-thrust')
+    expect([...(await recentExercises(2)).keys()]).toEqual(['base-sentadilla', 'base-peso-muerto'])
   })
 
   it('guarda la fase del momento y no se altera al cambiarla después', async () => {

@@ -171,7 +171,7 @@ function Config({ profile }: { profile: Profile }) {
             Cargar datos de ejemplo (solo en desarrollo, borra lo que haya)
           </button>
         )}
-        <p className="muted small">GymPlanner 1.1</p>
+        <p className="muted small">GymPlanner 1.2</p>
     </>
   )
 }

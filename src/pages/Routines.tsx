@@ -78,7 +78,7 @@ function RoutineList() {
 }
 
 function ExerciseList() {
-  const { found, controls, muscleText } = useExerciseSearch()
+  const { found, controls, detail, empty } = useExerciseSearch()
   return (
     <>
       <Link className="btn primary big" to="/ejercicios/nuevo"><Plus size={22} />Crear ejercicio</Link>
@@ -87,13 +87,13 @@ function ExerciseList() {
         {found?.map((e) => (
           <li key={e.id}>
             <Link className="item" to={`/ejercicios/${e.id}`}>
-              <span className="grow"><b>{e.title}</b><span className="muted small">{muscleText(e)} · {e.compound ? 'Multiarticular' : 'Aislamiento'}</span></span>
+              <span className="grow"><b>{e.title}</b><span className="muted small">{detail(e)}</span></span>
               <ChevronRight color="var(--ink-2)" />
             </Link>
           </li>
         ))}
       </ul>
-      {found?.length === 0 && <p className="muted">No hay ningún ejercicio así.</p>}
+      {found?.length === 0 && <p className="muted">{empty}</p>}
     </>
   )
 }

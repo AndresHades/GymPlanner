@@ -75,7 +75,7 @@ function Form({ initial, fresh }: { initial: Exercise; fresh: boolean }) {
           </div>
           <div className="label">
             Qué se anota
-            <Segmented label="Qué se anota" value={ex.kind} onChange={(kind: Kind) => set({ kind })} options={(Object.keys(KINDS) as Kind[]).map((k) => ({ value: k, label: KINDS[k] }))} />
+            <Segmented label="Qué se anota" value={ex.kind} onChange={(kind: Kind) => set({ kind })} options={(Object.keys(KINDS) as Kind[]).map((k) => ({ value: k, label: k === 'time' ? <>{KINDS[k]} <small>(Isométrico)</small></> : KINDS[k] }))} />
             {ex.kind !== 'weight' && <small>En el peso anotarás solo los kilos de lastre que añadas.</small>}
           </div>
           {ex.kind === 'weight' && <Switch label="Con dos mancuernas" hint="Anotas el peso de una y el volumen se cuenta doble." checked={ex.dumbbell} onChange={(dumbbell) => set({ dumbbell })} />}
